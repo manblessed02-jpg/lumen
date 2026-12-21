@@ -1,0 +1,49 @@
+name: Construire LUMEN
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decompresser le projet
+        run: unzip -o lumen_flutter_github.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Preparer Flutter
+        working-directory: lumen_flutter
+        run: |
+          flutter create . --project-name lumen
+          flutter pub get
+      - name: Construire APK
+        working-directory: lumen_flutter
+        run: flutter build apk --release
+      - name: Construire PWA
+        working-directory: lumen_flutter
+        run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
+      - name: Publier APK en Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.${{ github.run_number }}
+          name: LUMEN v2.0.${{ github.run_number }}
+          files: lumen_flutter/build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: lumen_flutter/build/web
+      - id: deployment
+        uses: actions/deploy-pages@v4
