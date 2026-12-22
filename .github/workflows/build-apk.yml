@@ -25,13 +25,16 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Preparer Flutter et logo LUMEN
+      - name: Preparer Flutter et remplacer l'icone par le logo LUMEN
         working-directory: lumen_flutter
         run: |
           flutter create . --project-name lumen --org ci.doukrou
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          cp -rf assets/icon/android_res/* android/app/src/main/res/
+          cp -f assets/icon/web_icons/favicon.png web/favicon.png
+          mkdir -p web/icons
+          cp -f assets/icon/web_icons/Icon-*.png web/icons/
           flutter pub get
-          dart run flutter_launcher_icons
-          cp assets/icon/lumen_logo.png web/favicon.png || true
       - name: Construire APK
         working-directory: lumen_flutter
         run: flutter build apk --release --split-per-abi
@@ -41,8 +44,8 @@ jobs:
       - name: Publier APK en Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.1.${{ github.run_number }}
-          name: LUMEN v3.1.${{ github.run_number }}
+          tag_name: v3.2.${{ github.run_number }}
+          name: LUMEN v3.2.${{ github.run_number }}
           files: lumen_flutter/build/app/outputs/flutter-apk/app-*-release.apk
       - uses: actions/upload-pages-artifact@v3
         with:
