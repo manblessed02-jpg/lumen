@@ -25,23 +25,25 @@ jobs:
         with:
           channel: stable
           cache: true
-      - name: Preparer Flutter
+      - name: Preparer Flutter et logo LUMEN
         working-directory: lumen_flutter
         run: |
-          flutter create . --project-name lumen
+          flutter create . --project-name lumen --org ci.doukrou
           flutter pub get
+          dart run flutter_launcher_icons
+          cp assets/icon/lumen_logo.png web/favicon.png || true
       - name: Construire APK
         working-directory: lumen_flutter
-        run: flutter build apk --release
+        run: flutter build apk --release --split-per-abi
       - name: Construire PWA
         working-directory: lumen_flutter
         run: flutter build web --release --base-href "/${{ github.event.repository.name }}/"
       - name: Publier APK en Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.${{ github.run_number }}
-          name: LUMEN v2.0.${{ github.run_number }}
-          files: lumen_flutter/build/app/outputs/flutter-apk/app-release.apk
+          tag_name: v3.1.${{ github.run_number }}
+          name: LUMEN v3.1.${{ github.run_number }}
+          files: lumen_flutter/build/app/outputs/flutter-apk/app-*-release.apk
       - uses: actions/upload-pages-artifact@v3
         with:
           path: lumen_flutter/build/web
